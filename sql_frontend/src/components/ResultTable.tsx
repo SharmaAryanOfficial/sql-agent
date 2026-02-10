@@ -1,6 +1,28 @@
 import  { useState } from "react";
 import ResultsModal from "./ResultsModal";
 
+function downloadCSV(rows: any[]) {
+  if (!rows || rows.length === 0) return;
+
+  const headers = Object.keys(rows[0]);
+  const csvRows = [
+    headers.join(","),
+    ...rows.map(row =>
+      headers.map(h => JSON.stringify(row[h] ?? "")).join(",")
+    ),
+  ];
+
+  const csvContent = csvRows.join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "query_results.csv";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
 export default function ResultTable({ data, generatedSql }: { data: any[]; generatedSql?: string | null }) {
   const MAX_INLINE = 10;
   const [open, setOpen] = useState(false);
@@ -14,6 +36,14 @@ export default function ResultTable({ data, generatedSql }: { data: any[]; gener
   return (
     <>
       <div className="result-wrap">
+
+        <button
+        className="btn btn-primary"
+        onClick={() => downloadCSV(data)}
+        style={{ marginBottom: 10 }}
+        >
+          Download CSV
+        </button>
         <table className="table-min" aria-label="Query results">
           <thead>
             <tr>{cols.map((c) => <th key={c}>{c}</th>)}</tr>
